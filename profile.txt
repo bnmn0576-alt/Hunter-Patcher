@@ -1,0 +1,23 @@
+profileVersion = "v1"
+start_online = false
+savefile = "NR0000.hunterfreecoop"
+
+[[supports]]
+game = "nightreign"
+
+[[packages]]
+id = "pure-blood-knight"
+path = "./mod"
+
+[[natives]]
+path = "./SeamlessCoop/nrsc.dll"
+load_early = true
+
+[[natives]]
+path = "./dll/pbk_roundtable.dll"
+load_early = true
+initializer = { function = "me3_init" }
+
+[[natives]]
+path = "./dll/hero_select.dll"
+initializer = { function = "me3_init" }
