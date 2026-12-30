@@ -9,6 +9,20 @@ using System.Text.RegularExpressions;
 using SoulsFormats;
 using static System.IO.Path;
 class Merge {
+ static readonly object gate=new object();
+ static string oodlePath;
+ static void ConfigureOodle(string game){
+  lock(gate){
+   string path=Combine(game,"oo2core_9_win64.dll");
+   if(oodlePath!=null){
+    Check(StringComparer.OrdinalIgnoreCase.Equals(oodlePath,path),"Reopen the patcher before switching game installations.");
+    return;
+   }
+   System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(BND4).Assembly,
+     (name,asm,flags)=>name.Contains("oo2core")?System.Runtime.InteropServices.NativeLibrary.Load(path):IntPtr.Zero);
+   oodlePath=path;
+  }
+ }
  static void Check(bool ok,string reason){if(!ok)throw new InvalidDataException(reason);}
  static string Digest(string f){using var s=File.OpenRead(f);return Convert.ToHexString(SHA256.HashData(s));}
  static void Copy(string from,string to,string digest=null){
@@ -72,29 +86,32 @@ class Merge {
   }
   return Convert.ToHexString(SHA256.HashData(DCX.Decompress(dst).Span));
  }
- static void Build(string root,string fr,string game){
+ internal static void Build(string root,string fr,string game,Action<string> report){
   var tools=Combine(root,"tools");var hunter=Combine(root,"Hunter");
   var sc=Combine(hunter,"SeamlessCoop");
-  Directory.SetCurrentDirectory(game);
-  System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(BND4).Assembly,(name,asm,flags)=>name.Contains("oo2core")?System.Runtime.InteropServices.NativeLibrary.Load(Combine(game,"oo2core_9_win64.dll")):IntPtr.Zero);
+
+  ConfigureOodle(game);
+  var previous=Directory.GetCurrentDirectory();
+  try {
+   Directory.SetCurrentDirectory(game);
   Check(File.Exists(Combine(game,"nightreign.exe")) && File.Exists(Combine(game,"oo2core_9_win64.dll")),"Choose the Nightreign Game directory.");
   Check(Digest(Combine(game,"regulation.bin"))== "876A3CA279A4561D0C69F81FE5E510C75C59AB9A8A201694F8CF4A42C91E0268","Requires game calibration 1.03.5.");
   var required=new List<string>{@"crashpad\crashpad_handler.exe","nrsc.dll","nrsc_settings.ini",@"locale\english.json"};
   foreach(var name in required)Check(File.Exists(Combine(sc,name)),"Missing Seamless Co-op: "+name);
   Check(Digest(Combine(game,"nightreign.exe"))=="9545E8732919BB6A63904CB73223641B3C4F9A67869BE5722612ACCA413E8B3A","Hunter requires Nightreign 1.3.3.0.");
-  Check(Digest(Combine(sc,"nrsc.dll"))=="243EEC929A97B71E1E2E3B4215778B89C37D629436B8DD5403E830593D3CE24E","Restore bundled Seamless Co-op nrsc.dll.");
-  Check(Digest(Combine(sc,required[0]))=="D799B428ECC200A47B08B27F6B33ED5FE1F1E065136F380F6A6E78088C404649","Restore bundled Seamless crash handler.");
-  Check(Digest(Combine(sc,required[3]))=="0B90181934E3EA4861028C5AA08529D25B8274E7C4D1F4C74C667D42E67FDE56","Restore bundled Seamless locale.");
+  Check(Digest(Combine(sc,"nrsc.dll"))=="243EEC929A97B71E1E2E3B4215778B89C37D629436B8DD5403E830593D3CE24E","Unsupported nrsc.dll. Check the required Nightreign Seamless Co-op version.");
+  Check(Digest(Combine(sc,required[0]))=="D799B428ECC200A47B08B27F6B33ED5FE1F1E065136F380F6A6E78088C404649","Check crashpad_handler.exe from your separate Seamless Co-op download.");
+  Check(Digest(Combine(sc,required[3]))=="0B90181934E3EA4861028C5AA08529D25B8274E7C4D1F4C74C667D42E67FDE56","Check locale/english.json from your separate Seamless Co-op download.");
   Check(Digest(Combine(tools,"versions.txt"))=="4CADC95C4BD4044A7C8678B5714C8B3129F3585D4D7BFB7F75E5D8C48C2EB2C8" &&
         Digest(Combine(tools,"expected.txt"))=="60B988EFF201816CB9E68839903662DC15CB7669AF8325ABE4ACF8E6C1F1D30F" &&
-        Digest(Combine(tools,"profile.txt"))=="F05CF23735EFD90C6BA3FA5C63BDBBC1EADB24FA9609EC954969B410500B70E3","Restore the Beach17 patcher files from the same archive.");
-  Console.WriteLine("Hunter Beach17 / Seamless Co-op files verified.");
+        Digest(Combine(tools,"profile.txt"))=="F05CF23735EFD90C6BA3FA5C63BDBBC1EADB24FA9609EC954969B410500B70E3","Restore the 0.5.1 patcher files from the same archive.");
+  report("Hunter 1.0.0 / Seamless Co-op files verified.");
   var ini=File.ReadAllText(Combine(sc,"nrsc_settings.ini"));
   var pat=new Regex(@"(?im)^([ \t]*save_file_extension[ \t]*=[ \t]*)[a-z0-9]+(?=[ \t]*(?:;[^\r\n]*)?\r?$)");
   Check(pat.Matches(ini).Count==1,"Unexpected nrsc_settings.ini");
   var inputs=new Dictionary<string,Dictionary<string,string>>(StringComparer.OrdinalIgnoreCase);
   var hashes=new Dictionary<string,string>();
-  Console.WriteLine("Verifying Hunter and Free Reign 1.1.2...");
+  report("Verifying Hunter and Free Reign 1.1.2...");
   foreach(var line in File.ReadLines(Combine(tools,"versions.txt"))){
    var s=line.Split('|');var rel=s[1];bool left=s[0]=="H";
    Check((left||s[0]=="F")&&!IsPathRooted(rel)&&!rel.Contains("..")&&!rel.Contains(':'),"Invalid manifest");
@@ -117,7 +134,7 @@ class Merge {
    if(pair.Count==1){
     var file=pair.Values.Single();Copy(file,dest,hashes[file]);copies++;
    }else{
-    Console.WriteLine("Merging "+key);
+    report("Merging "+key);
     Check(JoinFiles(key,pair["H"],pair["F"],dest)==expected[key],"Unexpected merge result: "+key);
     expected.Remove(key);
    }
@@ -135,14 +152,9 @@ class Merge {
   Check(Digest(Combine(stage,"hero_relics.txt"))==Digest(Combine(stage,"mod","hero_relics.txt")),"Hunter relic lists differ.");
   Check(Digest(Combine(local,"nrsc.dll"))==Digest(Combine(sc,"nrsc.dll")),"Seamless DLL copy mismatch.");
   Directory.Move(stage,output);
-  Console.WriteLine("Verified 516 copies and 20 merges.");
-  Console.WriteLine(Combine(output,launcher));
- }
- static int Main(string[] args){
-  try{Console.OutputEncoding=new UTF8Encoding(false);Build(args[0],args[1],args[2]);return 0;}
-  catch(Exception e){Console.Error.WriteLine(e.ToString());return 1;}
+  report("Verified 516 copies and 20 merges.");
+  report(Combine(output,launcher));
+  } finally { Directory.SetCurrentDirectory(previous); }
  }
 }
-
-
 

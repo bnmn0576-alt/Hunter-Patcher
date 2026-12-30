@@ -1,29 +1,20 @@
-Hunter Patcher 0.5.0 (Beach17) - source and dependencies
+Hunter Patcher 0.5.1 - source and dependencies
 
-The patcher code (Patcher.cs, Host.cpp, Merge.cs) is supplied under GPL-3.0.
-See licenses/SoulsFormats.txt for the license text. This notice covers the
+The patcher code (Patcher.cs, Merge.cs) is supplied under GPL-3.0.
+See ../licenses/SoulsFormats.txt for the license text. This notice covers the
 patching software only. Separately supplied assets retain their own terms.
 
 Andre.SoulsFormats (unmodified, bundled library) comes from Smithbox 2.2.6,
 commit 8fb6b4892cad345cde91782973ea8140c009956d. Corresponding source:
 https://github.com/vawser/Smithbox/tree/8fb6b4892cad345cde91782973ea8140c009956d/src/Andre/SoulsFormats
 https://github.com/vawser/Smithbox/archive/8fb6b4892cad345cde91782973ea8140c009956d.zip
-See licenses/SoulsFormats.txt and licenses/Smithbox.txt. Other dependencies:
-.NET runtime 10.0.12 win-x64 (Microsoft), DotNext and DotNext.Unsafe 6.3.0,
-CommunityToolkit.HighPerformance 8.4.0, ZstdNet 1.5.7, libzstd. See licenses/.
+See ../licenses/SoulsFormats.txt and licenses/Smithbox.txt. Other dependencies:
+Microsoft .NET Desktop 10.0.16 x64 (portable, see ../dotnet), DotNext and DotNext.Unsafe 6.3.0,
+CommunityToolkit.HighPerformance 8.4.2, ZstdNet 1.5.7, libzstd. See ../licenses/.
 Keep these notices and the corresponding source links with the kit.
 
-Build instructions for developers on Windows x64, from tools:
-1. Use .NET Framework 4.8 csc:
-csc /target:winexe /platform:x64 /r:System.Windows.Forms.dll /r:System.Drawing.dll /out:..\Hunter-Patcher.exe Patcher.cs
-2. From the x64 Visual Studio developer prompt:
-cl /MT /EHsc /std:c++17 Host.cpp /Fe:Worker.exe
-3. Compile Merge.cs with Roslyn for .NET 10 using the local framework assemblies and
-Andre.SoulsFormats.dll in runtime. Output a console assembly runtime\Hunter.Merge.dll.
-Use /nostdlib /target:exe and reference System.Private.CoreLib, System.Runtime,
-System.Linq, System.Collections, System.Console, System.Security.Cryptography,
-System.Text.RegularExpressions, System.Memory, System.Runtime.Extensions, netstandard
-and Andre.SoulsFormats. The worker finds the private runtime relative to its EXE.
-4. Keep versions.txt, expected.txt and profile.txt together in tools. Test with
-Hunter-Patcher.exe --build "path to Free Reign" "path to Game"
+
+Build from the source tree using source/Build.ps1, SDK 10.0.405 and ref packs 10.0.16. For extracted kits copy tools/source beside kit and put the extracted files in kit. The build uses Roslyn to create a managed entry assembly with no native apphost. The runtimeconfig and CMD launcher ship as text. Before changing any pinned DLL, verify its origin and update the hashes in Patcher.cs. Do not ship test inputs, Play, logs or settings.
+
+Portable layout uses Microsoft dotnet.exe, host/fxr/10.0.16 and shared Microsoft.NETCore.App and Microsoft.WindowsDesktop.App 10.0.16 from the Windows x64 installation. The optional crash dump utility createdump.exe is excluded. No SDK or ASP.NET is bundled. Update runtime components together and re-test when servicing the bundle.
 

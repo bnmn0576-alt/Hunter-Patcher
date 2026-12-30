@@ -1,20 +1,22 @@
-# Hunter Patcher 0.5.0
+# Hunter Patcher 0.5.1
 
-Optional Windows x64 tool for combining Hunter 1.0.0 with Free Reign 1.1.2. Skip this tool for regular Hunter expeditions.
+[Download Hunter-Patcher-0.5.1.zip](https://github.com/bnmn0576-alt/Hunter-Patcher/releases/download/v0.5.1/Hunter-Patcher-0.5.1.zip) · [Latest release](https://github.com/bnmn0576-alt/Hunter-Patcher/releases/latest)
+
+Optional Windows x64 tool for merging Hunter 1.0.0 with Free Reign 1.1.2 and Nightreign Seamless Co-op. Regular Hunter expeditions do not require it.
 
 ## Installation
 
-1. Install Hunter and copy the separately downloaded Nightreign SeamlessCoop folder into Hunter as described in the mod README.
-2. Download [Hunter-Patcher-0.5.0.zip](https://github.com/bnmn0576-alt/Hunter-Patcher/releases/download/v0.5.0/Hunter-Patcher-0.5.0.zip) from Releases. Extract it inside Hunter-1.0.0 so Hunter-Patcher.exe, tools and Hunter are side by side.
-3. Close the game. Open Hunter-Patcher.exe and select the extracted Free Reign 1.1.2 folder. If needed, select the game folder containing nightreign.exe in the second field.
-4. Click Merge. Review the save instructions in Hunter's README before launching Play/Hunter-FreeReign-Seamless.me3 with ME3. Keep the generated Play folder private.
+1. Close Nightreign. Start with a clean Hunter 1.0.0 folder. Install the separately downloaded Nightreign Seamless Co-op folder at `Hunter/SeamlessCoop`.
+2. Extract the release ZIP inside Hunter-1.0.0. Hunter-Patcher.cmd, tools and Hunter should be side by side. Keep the entire tools folder. Do not mix it with older patchers.
+3. Open Hunter-Patcher.cmd and keep the console open. Choose the extracted Free Reign 1.1.2 folder, verify the Nightreign Game folder and click Merge.
+4. Wait for the verified output path. Review Hunter's save instructions and use ME3 to open Play/Hunter-FreeReign-Seamless.me3. Additional merges create dated folders. Keep Play private because it contains a copy of your co-op settings.
 
-The patcher download excludes Hunter, Free Reign, Seamless Co-op and game assets.
+The portable package includes Microsoft .NET Desktop Runtime 10.0.16 x64. No separate .NET installation is required. The only EXE is Microsoft's signed dotnet.exe. The tool does not launch the game or transfer saves. Hunter, Free Reign, Seamless Co-op and game files are separate.
 
-SHA-256 of the release ZIP
+## طريقة التركيب
 
-    935357C8FE826A1E823900AF055E8A1A77310685449A2F62365255EF4E9D4F49
+أغلق اللعبة وفك ضغط حزمة الإصدار بجانب مجلد Hunter في نسخة نظيفة. ضع مجلد SeamlessCoop داخل Hunter بشكل منفصل. افتح Hunter-Patcher.cmd واترك نافذة الأوامر مفتوحة. حدد مجلد فري رين ومجلد اللعبة واضغط Merge. بعد اكتمال الدمج افتح ملف ME3 داخل Play. لا تشارك مجلد Play لاحتوائه على نسخة من إعداداتك الخاصة. لا تحتاج إلى تثبيت دوت نت.
 
-## Building and licensing
+## Development
 
-See [SOURCE.txt](SOURCE.txt) for build instructions and dependency sources. The repository files correspond to the tools directory of the release. Keep its runtime and licenses when rebuilding. The patcher code is distributed under [GPL-3.0](LICENSE). Third-party components retain their respective licenses.
+Use the release asset above for installation. GitHub's automatic source archives omit runtime libraries. See SOURCE.txt for dependencies and build instructions. Copy the source files and Build.ps1 to a source directory beside the extracted kit directory to rebuild. The patcher code is licensed under GPL-3.0. See LICENSE and the notices in the portable package.
